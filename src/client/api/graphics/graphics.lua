@@ -61,7 +61,6 @@ local oks = {
     "getSystemLimits",
     "getTextureTypes",
     "getStats",
-    "captureScreenshot",
     "drawLayer",
     "drawInstanced",
     "drawIndirect",
@@ -119,14 +118,12 @@ local oks = {
 
 -- functions starting with "new" that are safe
 local new_oks = {
-    "newArrayImage",
     "newCanvas",
     "newMesh",
     "newParticleSystem",
     "newQuad",
     "newSpriteBatch",
-    "newText",
-    "newVolumeImage"
+    "newText"
 }
 
 
@@ -241,6 +238,14 @@ return function(l)
             error("wot "..key)
         end
         graphics[key] = love.graphics[key]
+    end
+
+    function graphics.captureScreenshot(callback)
+        -- a filename would write into the save-dir root
+        if type(callback) == "string" then
+            error("captureScreenshot cannot write files", 2)
+        end
+        return love.graphics.captureScreenshot(callback)
     end
 
     for _, key in ipairs(new_oks) do
