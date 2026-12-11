@@ -27,17 +27,20 @@ See `_mod_types.md`
 # Mod storage types:
 - Mods stored in `%APPDATA%/mods/`, are "local" mods
 - Mods shipped with UMGClient are "builtin" mods
+- Subscribed steam workshop items are "workshop" mods. `workshop.lua` mounts them (read-only) at `workshop/<id>/` in the love VFS.
 
 
 
 
 # Mod identifiers:
 Mod identifiers are stored inside `mod_config.uses` and `mod_config.needs`.
-There are 2 types:
+There are 3 types:
 ```json
 "/base" // locally installed mod (ie. %appdata%)
 
 "@items"  // builtin mod, built-in to the UMG client.
+
+"#123456" // steam workshop item, by item id
 ```
 
 If a prefix isn't specified:
@@ -47,6 +50,13 @@ If a prefix isn't specified:
 // then, checks for `@hello`
 ```
 
+
+
+# Mod names:
+A mod's modname (namespace) is its folder name, unless `umg_mod.json` sets `"modname"`.
+Workshop folders are named by item id, so workshop mods should set `"modname"`.
+A `"modname"` that names a builtin mod is rejected (the mod is not loaded).
+Otherwise, if two mods in a modlist share a modname, the ModLoader only loads the one with the lowest mod identifier (and logs an error).
 
 
 

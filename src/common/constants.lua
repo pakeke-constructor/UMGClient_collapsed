@@ -135,6 +135,8 @@ return setmetatable({
     LOCAL_MOD_PATH = "mods/",
     -- mod path for mods built INTO UMGClient
     BUILTIN_MOD_PATH = "builtin_mods/",
+    -- VFS mountpoint for installed steam workshop items (see mods/workshop.lua)
+    WORKSHOP_MOD_PATH = "workshop/",
 
     MOD_CONFIG_FILE = "umg_mod.json",
 

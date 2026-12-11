@@ -15,13 +15,8 @@ local SEP = constants.FILE_SEP
 
 
 ---@param path string
----@param is_local_path boolean?
 ---@param readwrite boolean?
-function FSysObj:init(path, is_local_path, readwrite)
-    if is_local_path == false then
-        error("attempt to use nativefs: "..path)
-    end
-
+function FSysObj:init(path, readwrite)
     if path:sub(-1) == SEP then
         self.append_path = path
     else
@@ -32,10 +27,9 @@ end
 
 if false then
     ---@param path string
-    ---@param is_local_path boolean?
     ---@param readwrite boolean?
     ---@return FSysObj
-    function FSysObj(path, is_local_path, readwrite) end ---@diagnostic disable-line: cast-local-type, missing-return
+    function FSysObj(path, readwrite) end ---@diagnostic disable-line: cast-local-type, missing-return
 end
 
 ---@param subpath string?
@@ -48,7 +42,7 @@ function FSysObj:cloneWithSubpath(subpath, readwrite)
     end
 
     subpath = subpath or ""
-    return FSysObj(self.append_path..subpath, true, readwrite)
+    return FSysObj(self.append_path..subpath, readwrite)
 end
 
 ---@return boolean
