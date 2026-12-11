@@ -54,13 +54,12 @@ local function get_modname(iden, config)
     ]]
     local modname = config.modname
     if modname == nil then
-        return iden:sub(2)
-    end
-    if type(modname) ~= "string" or not modname:match(MODNAME_PATTERN) then
+        modname = iden:sub(2)
+    elseif type(modname) ~= "string" or not modname:match(MODNAME_PATTERN) then
         log.warn("Invalid modname in umg_mod.json, using folder name instead: ", iden)
-        return iden:sub(2)
+        modname = iden:sub(2)
     end
-    if modname ~= iden:sub(2) and love.filesystem.getInfo(constants.BUILTIN_MOD_PATH .. modname, "directory") then
+    if mod_identifiers.is_user_mod(iden) and love.filesystem.getInfo(constants.BUILTIN_MOD_PATH .. modname, "directory") then
         -- (the ModLoader resolves duplicate modnames by mod_iden, which doesn't favour builtins)
         log.error("modname is taken by a builtin mod, not loading: ", iden, modname)
         return nil, "modname is taken by a builtin mod: " .. modname
@@ -123,7 +122,7 @@ function mods.get_user_mods()
         local c = folder:sub(1, 1)
         local path = LOCAL_MOD_PATH .. folder
         if c ~= "_" and c ~= "." and love.filesystem.getInfo(path, "directory") then
-            local entry = read_user_mod({iden = "/" .. folder, source = "local"}, path)
+            local entry = read_user_mod({iden = "/" .. folder:lower(), source = "local"}, path) -- (idens are lowercase, see parse_mod_identifier)
             table.insert(result, entry)
             if entry.modname then
                 localModnames[entry.modname] = true
@@ -174,7 +173,7 @@ end
 
 function mods.parse_load_error(msg)
     -- returns the mod_iden of the user mod that failed to load, or nil
-    return msg:match("Mod %S+ failed to load %[([^%]]+)%]:")
+    return msg:match("failed to load %[(.-)%]:")
 end
 
 

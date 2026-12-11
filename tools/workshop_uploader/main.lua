@@ -154,8 +154,10 @@ local function upload(opts, mod)
         local data, err = wait(function(cb) luasteam.UGC.createItem(appId, "Community", cb) end)
         checkResult("createItem", data, err)
         id = tostring(data.publishedFileId)
+        -- (print first: if saving fails, the modder can still add the id by hand)
+        print("Created item " .. id)
         saveWorkshopId(mod, id)
-        print("Created item " .. id .. ' (saved as "workshopId" in umg_mod.json)')
+        print('Saved as "workshopId" in umg_mod.json')
         print("New items are private. Change the visibility on the item page once it's ready: " .. ITEM_URL .. id)
     end
 

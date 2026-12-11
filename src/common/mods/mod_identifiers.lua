@@ -7,7 +7,7 @@
     "@base"     -->    "@base"
     "/items"   -->   "/items"
     "#123456"  -->  "#123456"  (steam workshop item)
-    "items"  -->  "/items"  (or "@items", if it's a builtin mod)
+    "items"  -->  "@items"  (or "/items", if it's not a builtin mod)
 
 
     It doesn't do any downloading or dependency stuff.
@@ -25,6 +25,12 @@ local WORKSHOP_PREFIX = "#" -- prefix for steam workshop mods (see workshop.lua)
 local LOCAL_MOD_PATH = constants.LOCAL_MOD_PATH
 local BUILTIN_MOD_PATH = constants.BUILTIN_MOD_PATH
 local WORKSHOP_MOD_PATH = constants.WORKSHOP_MOD_PATH
+
+local PREFIX_TO_PATH = {
+    [LOCAL_PREFIX] = LOCAL_MOD_PATH,
+    [BUILTIN_PREFIX] = BUILTIN_MOD_PATH,
+    [WORKSHOP_PREFIX] = WORKSHOP_MOD_PATH,
+}
 
 
 
@@ -52,11 +58,12 @@ function mod_identifiers.parse_mod_identifier(mod_iden)
     end
 
     -- Lets do some last ditch efforts to resolve this.
-    if get_dir(LOCAL_MOD_PATH .. mod_iden) then
-        return LOCAL_PREFIX .. mod_iden
-    end
+    -- (builtins first: a local folder can't shadow a builtin mod)
     if get_dir(BUILTIN_MOD_PATH .. mod_iden) then
         return BUILTIN_PREFIX .. mod_iden
+    end
+    if get_dir(LOCAL_MOD_PATH .. mod_iden) then
+        return LOCAL_PREFIX .. mod_iden
     end
 
     return nil -- invalid mod identifier!
@@ -84,14 +91,7 @@ function mod_identifiers.get_path(mod_iden)
         return nil, "Couldn't parse mod identifier: " .. tostring(mod_iden)
     end
 
-    local foldername = iden:sub(2)
-    local pth
-    if iden:sub(1,1) == WORKSHOP_PREFIX then
-        pth = get_dir(WORKSHOP_MOD_PATH .. foldername)
-    else
-        -- first, check in %appdata%, then, check in builtin.
-        pth = get_dir(LOCAL_MOD_PATH .. foldername) or get_dir(BUILTIN_MOD_PATH .. foldername)
-    end
+    local pth = get_dir(PREFIX_TO_PATH[iden:sub(1,1)] .. iden:sub(2))
     if not pth then
         return nil, "Mod not found: " .. iden
     end

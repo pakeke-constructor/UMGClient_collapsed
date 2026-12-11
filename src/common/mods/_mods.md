@@ -46,8 +46,8 @@ There are 3 types:
 If a prefix isn't specified:
 ```json
 "hello"
-// checks for `/hello` first
-// then, checks for `@hello`
+// checks for `@hello` first (a local mod can never shadow a builtin)
+// then, checks for `/hello`
 ```
 
 
@@ -55,7 +55,7 @@ If a prefix isn't specified:
 # Mod names:
 A mod's modname (namespace) is its folder name, unless `umg_mod.json` sets `"modname"`.
 Workshop folders are named by item id, so workshop mods should set `"modname"`.
-A `"modname"` that names a builtin mod is rejected (the mod is not loaded).
+A user mod whose modname (from `"modname"` or its folder name) names a builtin mod is rejected (the mod is not loaded).
 Otherwise, if two mods in a modlist share a modname, the ModLoader only loads the one with the lowest mod identifier (and logs an error).
 
 
