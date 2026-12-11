@@ -129,13 +129,18 @@ function MenuState:init()
             self:push(ModsState())
         end
     })
-    self.wishlistButton = StretchableButton({
+    -- Demo players can't use workshop mods; point them to the store page instead.
+    self.linkButton = StretchableButton({
         color = COMMON_COLOR.GREEN,
-        text = localization.localize"Wishlist!",
+        text = constants.DEMO_MODE and localization.localize"Wishlist!" or localization.localize"Workshop",
         scale = 2,
         onClick = function()
             sfx.click()
-            love.system.openURL(LOOTPLOT_WISHLIST_LINK)
+            if constants.DEMO_MODE then
+                love.system.openURL(LOOTPLOT_WISHLIST_LINK)
+            else
+                workshop.openPage()
+            end
         end
     })
     self.settingButton = Button({
@@ -155,7 +160,7 @@ function MenuState:init()
     self.discordButton:makeRoot()
     self.creditsButton:makeRoot()
     self.modsButton:makeRoot()
-    self.wishlistButton:makeRoot()
+    self.linkButton:makeRoot()
     self.settingButton:makeRoot()
     self.quitButton:makeRoot()
 end
@@ -165,7 +170,7 @@ function MenuState:_performLUIButtonsPress(...)
         self.playButton:mousepressed(...) or
         self.discordButton:mousepressed(...) or
         self.modsButton:mousepressed(...) or
-        self.wishlistButton:mousepressed(...) or
+        self.linkButton:mousepressed(...) or
         self.settingButton:mousepressed(...) or
         self.creditsButton:mousepressed(...) or
         self.quitButton:mousepressed(...)
@@ -175,7 +180,7 @@ function MenuState:_performLUIButtonsRelease(...)
     self.playButton:mousereleased(...)
     self.discordButton:mousereleased(...)
     self.modsButton:mousereleased(...)
-    self.wishlistButton:mousereleased(...)
+    self.linkButton:mousereleased(...)
     self.settingButton:mousereleased(...)
     self.creditsButton:mousereleased(...)
     self.quitButton:mousereleased(...)
@@ -186,7 +191,7 @@ function MenuState:_performLUIMouseMoved(...)
     self.playButton:mousemoved(...)
     self.discordButton:mousemoved(...)
     self.modsButton:mousemoved(...)
-    self.wishlistButton:mousemoved(...)
+    self.linkButton:mousemoved(...)
     self.settingButton:mousemoved(...)
     self.creditsButton:mousemoved(...)
     self.quitButton:mousemoved(...)
@@ -223,14 +228,14 @@ function MenuState:_performLUIRender(x, y, w, h)
         :attachToTopOf(creditsButton)
         :moveRatio(1, 0)
         :moveUnit(10, -10)
-    local wishlistButton = Region(0, 0, 70 * s, 18 * s)
+    local linkButton = Region(0, 0, 70 * s, 18 * s)
         :attachToLeftOf(region)
         :attachToTopOf(modsButton)
         :moveRatio(1, 0)
         :moveUnit(10, -10)
     -- Where 26 comes from? Icon dimension
     local discordButton = Region(0, 0, 26 * s, 26 * s)
-        :attachToTopOf(wishlistButton)
+        :attachToTopOf(linkButton)
         :attachToLeftOf(region)
         :moveRatio(1, 0)
         :moveUnit(10, -10)
@@ -244,7 +249,7 @@ function MenuState:_performLUIRender(x, y, w, h)
     self.playButton:render(playButton:get())
     self.creditsButton:render(creditsButton:get())
     self.modsButton:render(modsButton:get())
-    self.wishlistButton:render(wishlistButton:get())
+    self.linkButton:render(linkButton:get())
     self.discordButton:render(discordButton:get())
     self.settingButton:render(settingButton:get())
     self.quitButton:render(quitButton:get())
