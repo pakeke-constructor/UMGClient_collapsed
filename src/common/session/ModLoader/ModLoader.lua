@@ -97,6 +97,7 @@ function ModLoader:init(args)
     self.globals = {} -- where umg.expose() variables are stored
     self.env_mt = {__index = self.globals} -- metatables for mod envs
     self.modEnvs = {} -- [modname] -> the mod's env (used by the agent sandbox)
+    self.userMods = {} -- modnames of the loaded user (non-builtin) mods
 end
 
 if false then
@@ -160,6 +161,7 @@ local function loadMod(self, mod_iden, modInfo, modnameOwners)
         if not ok then
             error(mods.format_load_error(mod_iden, modname, err), 0)
         end
+        table.insert(self.userMods, modname)
     else
         lobj:loadMod()
     end
