@@ -1,0 +1,9 @@
+{
+    "uses": [
+        "objects", "sync",
+        "rendering","ui",
+        "input", "spatial"
+    ],
+    
+    "type": "base"
+}

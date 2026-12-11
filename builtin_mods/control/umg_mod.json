@@ -1,0 +1,4 @@
+{
+    "type": "base",
+    "uses": ["input", "camera", "spatial", "sync", "components"]
+}

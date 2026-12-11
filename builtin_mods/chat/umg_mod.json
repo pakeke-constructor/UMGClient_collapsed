@@ -1,0 +1,5 @@
+{
+    "uses": ["base", "permissions", "ui", "rendering", "input", "objects"],
+    
+    "type": "base"
+}

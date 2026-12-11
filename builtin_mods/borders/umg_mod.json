@@ -1,0 +1,11 @@
+{
+    "type": "base",
+    "uses": [
+        "spatial",
+        "rendering",
+        "scheduling",
+        "objects",
+        "typecheck",
+        "camera"
+    ]
+}

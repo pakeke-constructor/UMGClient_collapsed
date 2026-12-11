@@ -1,0 +1,6 @@
+{
+    "uses": [
+        "lootplot", "sound", "audio", 
+        "lootplot.targets"
+    ]
+}

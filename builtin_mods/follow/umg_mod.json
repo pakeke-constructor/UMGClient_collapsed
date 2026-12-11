@@ -1,0 +1,5 @@
+{
+    "uses": ["control", "camera", "typecheck"],
+    
+    "type": "base"
+}

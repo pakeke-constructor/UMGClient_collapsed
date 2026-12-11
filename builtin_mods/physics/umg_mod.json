@@ -1,0 +1,4 @@
+{
+    "uses": ["state", "spatial"],
+    "type": "base"
+}

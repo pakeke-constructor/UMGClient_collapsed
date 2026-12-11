@@ -1,0 +1,9 @@
+{
+    "type": "base",
+    "uses": [
+        "state", "rendering", 
+        "reducers", "typecheck",
+        "objects", "components",
+        "health"
+    ]
+}

@@ -1,0 +1,5 @@
+{
+    "needs": ["rendering", "reducers"],
+    
+    "type": "base"
+}

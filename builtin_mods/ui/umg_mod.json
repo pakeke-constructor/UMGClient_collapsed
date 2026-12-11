@@ -1,0 +1,8 @@
+{
+  "type": "base",
+  "uses": [
+    "rendering", "input",
+    "typecheck", "reducers",
+    "objects", "layout"
+  ]
+}

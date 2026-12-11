@@ -8,7 +8,6 @@ build_output
 
 build_output
 
-/builtin_mods/
 .ex6/
 __pycache__/
 pyrightconfig.json

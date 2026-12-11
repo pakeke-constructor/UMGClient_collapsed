@@ -1,0 +1,27 @@
+{
+    "uses": [
+      "base",
+      "juice",
+      "chat",
+      "light",
+      "items",
+      "test",
+      "follow",
+      "placement",
+      "crafting",
+      "move_behaviour",
+      "terrain",
+      "commands",
+      "modern",
+      "weather",
+      "vignette",
+      "scheduling",
+      "projectiles",
+      "rendering",
+      "spatial",
+      "spatial.defaults",
+      "borders",
+      "ui.basics"
+    ],
+    "type": "playable"
+}

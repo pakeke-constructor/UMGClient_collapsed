@@ -1,0 +1,7 @@
+{
+    "type": "base",
+    "uses": [
+        "sync", "typecheck", "state",
+        "reducers", "properties", "components"
+    ]
+}

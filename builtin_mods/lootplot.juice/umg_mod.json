@@ -1,0 +1,7 @@
+{
+    "type": "base",
+    "uses": [
+        "lootplot", "rendering", "rendering.components", 
+        "lootplot.targets"
+    ]
+}

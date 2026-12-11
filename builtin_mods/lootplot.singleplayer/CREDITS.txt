@@ -1,0 +1,40 @@
+Big font:
+https://somepx.itch.io/pixel-font-smart
+
+Small font:
+https://somepx.itch.io/pixel-font-match
+
+assets/music/Dream Catcher.mp3:
+"Dream Catcher" by Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+assets/music/One Sly Move.mp3:
+"One Sly Move" by Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+assets/music/Suave Standpipe.mp3:
+"Suave Standpipe" by Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+assets/music/chinese_chars.mp3: https://dova-s.jp/EN/bgm/play20864.html
+"An unknown thing that brings about destruction" by alaki paca (dova-s.jp)
+Licensed under DOVA-SYNDROME License
+https://dova-s.jp/EN/_contents/license/
+
+assets/music/BGM_-_027_-_Mist_In_The_Dark.mp3: https://dova-s.jp/EN/bgm/play20866.html
+"Mist In The Dark" by Sound Of Incense (dova-s.jp)
+Licensed under DOVA-SYNDROME License
+https://dova-s.jp/EN/_contents/license/
+
+"ZigZag" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+"Thief in the Night" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+

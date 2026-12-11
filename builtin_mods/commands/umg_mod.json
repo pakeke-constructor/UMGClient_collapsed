@@ -1,0 +1,4 @@
+{
+    "uses":["chat","base","ui"],
+    "type":"base"
+}

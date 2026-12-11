@@ -1,0 +1,17 @@
+{
+    "type": "playable",
+    "uses": [
+        "audio",
+        "music",
+        "n9slice",
+        "updateables",
+        "lootplot",
+        "lootplot.targets",
+        "lootplot.levels",
+        "lootplot.rarities",
+        "lootplot.slots",
+        "lootplot.sound",
+        "lootplot.worldgen",
+        "lootplot.backgrounds"
+    ]
+}

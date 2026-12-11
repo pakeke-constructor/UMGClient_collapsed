@@ -1,0 +1,8 @@
+{
+    "type": "base",
+    "uses": [
+        "objects", "typecheck", "reducers",
+        "state", "spatial", "scheduling",
+        "components", "camera"
+    ]
+}
