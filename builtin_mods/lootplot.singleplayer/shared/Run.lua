@@ -231,6 +231,8 @@ end
 
 function Run:getMetadata()
     ---@class lootplot.singleplayer.RunMeta
+    ---@field userMods string[]? user mods the run was saved with
+    ---@field missingMods string[]? (set on load) saved user mods that aren't loaded anymore
     local t = {
         level = self.attrs.LEVEL,
         starterItem = self.starterItem,

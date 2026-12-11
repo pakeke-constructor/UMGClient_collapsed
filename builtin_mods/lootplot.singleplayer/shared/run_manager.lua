@@ -28,11 +28,30 @@ local function loadRunServer()
     return nil
 end
 
+---@param runMeta lootplot.singleplayer.RunMeta
+local function getMissingMods(runMeta)
+    -- User mods the run was saved with that aren't loaded anymore.
+    -- (Their items/registered resources can't be deserialized.)
+    local loaded = {}
+    for _, modname in ipairs(umg.getUserMods()) do
+        loaded[modname] = true
+    end
+    local missing = {}
+    for _, modname in ipairs(runMeta.userMods or {}) do
+        if not loaded[modname] then
+            table.insert(missing, modname)
+        end
+    end
+    return missing[1] and missing
+end
+
 local function queryRunServer()
     local runSerialized = loadRunServer()
 
     if runSerialized then
-        return runSerialized.runMeta
+        local runMeta = runSerialized.runMeta
+        runMeta.missingMods = getMissingMods(runMeta)
+        return runMeta
     end
 
     return nil
@@ -40,9 +59,11 @@ end
 
 ---@param run lootplot.singleplayer.Run
 local function serializeRun(run)
+    local runMeta = run:getMetadata()
+    runMeta.userMods = umg.getUserMods()
     ---@class lootplot.singleplayer.RunSerialized
     local data = {
-        runMeta = run:getMetadata(),
+        runMeta = runMeta,
         runData = run:serialize(),
         rngState = lp.SEED:serializeToTable()
     }
@@ -89,6 +110,11 @@ end)
 server.on("lootplot.singleplayer:continueRun", function(clientId)
     if server.getHostClient() == clientId then
         local runSerialized = assert(loadRunServer())
+        local missingMods = getMissingMods(runSerialized.runMeta)
+        if missingMods then
+            umg.log.error("Cannot continue run, missing mods: " .. table.concat(missingMods, ", "))
+            return
+        end
         startRunService.continueGame(runSerialized.runData, runSerialized.rngState)
         lp.setPlayerTeam(clientId, lp.singleplayer.PLAYER_TEAM)
     end

@@ -216,6 +216,10 @@ local function addLoaderFuncs(umg, lobj)
         return lobj.modname
     end
 
+    function umg.getUserMods()
+        return table.shallow_copy(modLoader.userMods)
+    end
+
     function umg.makeNamespacedString(modname, str)
         return modname..":"..str
     end

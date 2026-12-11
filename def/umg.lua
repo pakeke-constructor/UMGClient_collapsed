@@ -90,6 +90,11 @@ end
 function umg.getModName()
 end
 
+---Modnames of the loaded user (local/workshop) mods, in load order.
+---@return string[]
+function umg.getUserMods()
+end
+
 ---@param modname string
 ---@param str string
 ---@return string
