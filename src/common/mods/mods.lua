@@ -4,16 +4,8 @@ local rpath = tools.path(...)
 
 
 local ModStruct = require(rpath .. ".ModStruct.ModStruct")
-local generate_mod_folder = require(rpath .. ".generate_mod_folder")
 local mod_identifiers = require(rpath .. ".mod_identifiers")
-local new_mod_downloader = require(rpath .. ".mod_downloader")
 local mod_config = require(rpath .. ".mod_config")
-local mod_objects = require(rpath .. ".mod_objects")
-
-local ugch = require("src.common.ugc_handler.ugch")
-
-
-local SEP = constants.FILE_SEP
 
 
 local mods = {}
@@ -26,10 +18,8 @@ local mods = {}
 
 function mods.get_shallow_dependencies(mod_iden)
     -- resolves mod dependencies using `umg_mod.json`
-    assert(mods.mod_is_ready(mod_iden))
-
-    local config = mods.get_mod_config(mod_iden)
-    if config and config.uses then
+    local config = assert(mods.get_mod_config(mod_iden))
+    if config.uses then
         local arr = tools.Array(config.uses)
         if not arr:find(mod_iden) then
             arr:add(mod_iden)
@@ -48,107 +38,7 @@ end
 
 
 
-function mods.get_deep_dependencies(modlist)
-    -- resolves dependencies across the whole mod dependency tree
-    assert(type(modlist) == "table")
-    local seen_mods = {}
-    for _, modname in ipairs(modlist) do
-        seen_mods[modname] = true
-    end
-
-    local added = true
-    while added do
-        added = false
-        for modname, _ in pairs(seen_mods) do
-            local mod_deps = mods.get_shallow_dependencies(modname)
-            for _, mname in ipairs(mod_deps) do
-                if not seen_mods[mname] then
-                    added = true
-                    seen_mods[mname] = true
-                end
-            end
-        end
-    end
-
-    local buffer = {}
-    for modn, _ in pairs(seen_mods) do
-        table.insert(buffer, modn)
-    end
-    return buffer
-end
-
-
-
-
---[[
-    returns true if a mod is ready to go  (installed + updated),
-    false otherwise.
-]]
-function mods.mod_is_ready(mod_iden)
-    mod_iden = mod_identifiers.parse_mod_identifier(mod_iden)
-    local pth, err = mod_identifiers.get_path(mod_iden)
-    if not pth then
-        -- no path, so obviously isn't gonna work
-        return nil, err
-    end
-
-    if ugch.check_id(mod_iden) then
-        -- it's an id: check if it's outdated
-        local id = mod_iden
-        return ugch.is_ready(id)
-    end
-
-    return true -- it's a local mod, return true
-end
-
-
-
-local function new_fdata(path, is_local)
-    if is_local then
-        return love.filesystem.newFileData(path)
-    else
-        local f = assert(io.open(path, "rb"))
-        local fdata = love.filesystem.newFileData(f:read("*a"), path)
-        f:close()
-        return fdata
-    end
-end
-
-
-local IMAGE_PREVIEW_FILES = constants.VIEWABLE_IMAGE_PREVIEW_FILES
-
-function mods.get_preview_image(mod_iden)
-    local pth, is_local = mod_identifiers.get_path(mod_iden)
-    if pth then
-        for _, fname in ipairs(IMAGE_PREVIEW_FILES) do
-            local path = pth .. SEP .. fname
-            local filedata = new_fdata(path, is_local)
-            if filedata then
-                local image_data = love.image.newImageData(filedata)
-                local image = love.graphics.newImage(image_data)
-                return image
-            end
-        end
-        return nil, "No image file in mod"
-    end
-    return nil, "Invalid mod identifier"
-end
-
-
-
-function mods.get_local_mods_folder()
-    return love.filesystem.getSaveDirectory() .. SEP .. constants.LOCAL_MOD_PATH
-end
-
-
 mods.get_mod_config = mod_config.get_mod_config
-mods.get_mod_config_from_path = mod_config.get_mod_config_from_path
-mods.set_mod_config = mod_config.set_mod_config
-
-
-mods.get_mod_objects = mod_objects.get_mod_objects
-mods.get_base_mods = mod_objects.get_base_mods
-mods.filter_compatible_mod_objs = mod_objects.filter_compatible_mod_objs
 
 
 function mods.get_basic_mod_info(mod_iden)
@@ -163,12 +53,7 @@ function mods.get_basic_mod_info(mod_iden)
 end
 
 
-mods.generate_mod_folder = generate_mod_folder.generate_folder
-
 mods.ModStruct = ModStruct
-
-mods.new_mod_downloader = new_mod_downloader
 
 
 return mods
-

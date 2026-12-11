@@ -34,16 +34,6 @@ function mod_struct:get_modlist()
 end
 
 
-function mod_struct:serialize()
-    local meta = getmetatable(self)
-    setmetatable(self, nil)
-    local data = json.encode(self)
-    setmetatable(self, meta)
-    return data
-end
-
-
-
 local add_dependencies_to_graph_tc = tc.assert("string", "table", "table")
 --[[
     finds mod dependencies, and adds them to the dependency graph.
@@ -99,17 +89,8 @@ end
 
 
 
-local function new_mod_struct(modlist_or_jsondata)
-    local modlist
+local function new_mod_struct(modlist)
     assert_modules_loaded()
-
-    if type(modlist_or_jsondata) == "string" then
-        local data = modlist_or_jsondata
-        local tabl = json.json5_decode(data)
-        return setmetatable(tabl, mt)
-    else
-        modlist = modlist_or_jsondata
-    end
 
     if type(modlist) ~= "table" then
         error("mod_struct ctor requires a list of mods!")
@@ -129,56 +110,6 @@ local function new_mod_struct(modlist_or_jsondata)
     }, mt)
 end
 
-
-
-
-
---[[
-    checks if a mod is fully ready to load.
-    (i.e. it's deps are loaded too.)
-
-    If ready, returns true.
-    otherwise, returns false, missing_mod_iden
-]]
-local is_mod_and_deps_ready_tc = tc.assert("string", "table")
-local function is_mod_and_deps_ready(mod_iden, seen)
-    is_mod_and_deps_ready_tc(mod_iden, seen)
-    assert_modules_loaded()
-    mod_iden = mod_identifiers.parse_mod_identifier(mod_iden)
-
-    -- check if the mod is ready:
-    if not mods.mod_is_ready(mod_iden) then
-        return false, mod_iden
-    end
-    seen[mod_iden] = true
-
-    -- Check if all dependencies are ready:
-    local arr = mods.get_shallow_dependencies(mod_iden)
-    for _, dep_iden in ipairs(arr) do
-        if not seen[dep_iden] then
-            local ok, missing_iden = is_mod_and_deps_ready(dep_iden, seen)
-            if not ok then
-                return false, missing_iden
-            end
-        end
-    end
-    return true
-end
-
-
-
-function mod_struct:get_mod_to_download()
-    local seen = {}
-    for _, mod_iden in ipairs(self.modlist) do
-        local ok, missing_iden = is_mod_and_deps_ready(mod_iden, seen)
-        if not ok then
-            -- We need to download this mod before continuing
-            return missing_iden
-        end
-    end
-    -- Everything is ready! no mods to download.
-    return nil
-end
 
 
 
