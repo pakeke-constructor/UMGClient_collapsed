@@ -84,7 +84,7 @@ end
 
 function mod_identifiers.get_path(mod_iden)
     --[[
-        returns path, and true/false whether it's a local path.
+        returns path, and whether it's a local path. (always true until workshop mods, modding.2)
         nil, err on failure.
     ]]
     local iden = mod_identifiers.parse_mod_identifier(mod_iden)

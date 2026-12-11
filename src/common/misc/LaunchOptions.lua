@@ -11,10 +11,6 @@ Comes with a few helpful methods.
 ]]
 
 
-local mod_identifiers = require("src.common.mods.mod_identifiers")
-
-
-
 local LaunchOptions = tools.Class()
 
 
@@ -41,10 +37,6 @@ function LaunchOptions:init(args)
     end
     if self.onlineMode == ONLINE_MODES.raw then
         assert(rawget(self,"port"), "Wasn't given port")
-    end
-
-    for i, mod_iden in ipairs(self.modlist) do
-        self.modlist[i] = assert(mod_identifiers.parse_mod_identifier(mod_iden), "invalid mod identifier: " .. tostring(mod_iden))
     end
 end
 
