@@ -37,6 +37,7 @@ function ServerSession:init(args)
         serverSession = self
     })
     self.closed = false
+    self.modLoader = false
 
     if launchOptions.save_name then
         if saveService.hasSave(launchOptions.save_name) then
@@ -64,6 +65,7 @@ function ServerSession:loadMods(modlist)
     local modLoader = ModLoader({
         session = self,
     })
+    self.modLoader = modLoader
     return modLoader:loadMods(modlist)
 end
 

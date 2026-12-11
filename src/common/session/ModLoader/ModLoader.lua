@@ -102,6 +102,7 @@ function ModLoader:init(args)
     ]]}
     self.globals = {} -- where umg.expose() variables are stored
     self.env_mt = {__index = self.globals} -- metatables for mod envs
+    self.modEnvs = {} -- [modname] -> the mod's env (used by the agent sandbox)
 end
 
 if false then
@@ -152,6 +153,7 @@ local function loadMod(self, mod_iden)
     })
 
     lobj:loadMod()
+    self.modEnvs[modname] = lobj.env
 end
 
 

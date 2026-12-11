@@ -33,12 +33,14 @@ local serverToClient = enum({
     "server_memory", -- keep count of mem use on client
     "console_output", -- proxying prints to client
     "log_output", -- proxying log text from server to client
-    "ipport" -- providing local port to clientside
+    "ipport", -- providing local port to clientside
+    "sandbox_result", -- results of sandbox.srv chunks (agent sandbox)
 })
 
 local clientToServer = enum({
     "server_init_options", -- sending launch-options and other init options thru
-    "close_server"
+    "close_server",
+    "sandbox_lua", -- sandbox.srv chunks, to run on the server (agent sandbox)
 })
 
 
@@ -154,6 +156,22 @@ end
 
 
 
+
+
+
+--- Agent sandbox: client -> server lua chunks, server -> client results. Both are {id, text}
+function channelService.sendSandboxLua(id, code)
+    getSendChannel("sandbox_lua"):push({id, code})
+end
+function channelService.popSandboxLua()
+    return getReceiveChannel("sandbox_lua"):pop()
+end
+function channelService.sendSandboxResult(id, text)
+    getSendChannel("sandbox_result"):push({id, text})
+end
+function channelService.popSandboxResult()
+    return getReceiveChannel("sandbox_result"):pop()
+end
 
 
 

@@ -110,6 +110,8 @@ print(("="):rep(50))
 
 local timeSinceLastSend = 0
 
+local sandboxServer = launchOptions.sandbox and require("src.server.sandbox_server")
+
 
 while not serverSession:isClosed() do
     love.timer.sleep(0.005)-- Give CPU some rest aye
@@ -130,6 +132,9 @@ while not serverSession:isClosed() do
     timeSinceLastSend = timeSinceLastSend + dt
 
     serverSession:update(dt)
+    if sandboxServer then
+        sandboxServer.update()
+    end
 
     serverSession:flush()
 end

@@ -26,6 +26,10 @@ function IngameSession:init(ingameOptions)
 
     self.umgSession = UMGSession()
     self.setupPipeline = false
+    self.modLoader = false
+    if sandbox.isActive() then
+        sandbox.session = self
+    end
 
     self.quitFlag = false
     self.disconnectReason = false
@@ -76,6 +80,7 @@ function IngameSession:loadMods(modlist)
     local modLoader = ModLoader({
         session = self,
     })
+    self.modLoader = modLoader
     return modLoader:loadMods(modlist)
 end
 

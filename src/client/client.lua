@@ -76,6 +76,7 @@ local clientState = ClientState()
 
 function love.update(dt)
     hoster.update()
+    sandbox.update(dt)
     clientState:broadcast("update", dt)
 end
 
@@ -114,6 +115,11 @@ if reboot.should_reboot() then
 end
 
 reboot.clear_options()
+
+
+if sandbox.isActive() then
+    sandbox.start(clientState)
+end
 
 
 

@@ -32,6 +32,11 @@ require("src.common.globals")
 -----=============================
 -----
 
+-- Agent sandbox (`love . --sandbox script.lua`). Before anything touches the save-dir: it uses a throwaway one.
+rawset(_G, "sandbox", require("src.client.sandbox"))
+sandbox.init(arg)
+-----
+
 assert(ffi.abi("le"), "Bad endianness. This game will not run on your computer.")
 
 

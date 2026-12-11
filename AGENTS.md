@@ -57,3 +57,7 @@ Game mods:
 - `lootplot.*` (others): rarities, curses, worldgen, unlocks, targets, backgrounds, compendium, augments, sound, juice.
 - `mod_skeleton`: template for a new mod.
 - `*_tests`, `test`, `e2e`: tests.
+
+<tools-for-agents>
+- sandbox: boots the game for testing, screenshots and recordings. Load the `sandbox` skill.
+</tools-for-agents>
