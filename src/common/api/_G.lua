@@ -23,9 +23,6 @@ return function(lobj)
     G.debug = require(path .. ".debug")(lobj)
     G.string = require(path .. ".string")(lobj)
     G.os = require(path .. ".os")(lobj)
-
-    -- TODO!!! I'm pretty sure this isn't safe, since the coroutine
-    -- can access globals from UMGClient.
     G.coroutine = require(path .. ".coroutine")(lobj)
 
     G.love = {

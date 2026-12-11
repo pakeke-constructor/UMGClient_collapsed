@@ -46,6 +46,7 @@ return function(lobj)
     end
 
     mouse.newCursor = convert_first_arg_to_filedata(lobj, mouse.newCursor)
+    mouse.getGlobalPosition = nil -- tracks the cursor outside the game window
 
     return mouse
 end
