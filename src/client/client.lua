@@ -30,6 +30,8 @@ local files = require("src.common.files.files")
 files.clear_temp_folder()
 files.ensure_game_folders_exist()
 
+require("src.common.mods.workshop").scan()
+
 
 
 

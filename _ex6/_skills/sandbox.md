@@ -9,7 +9,7 @@ Write a script in `.ex6/workspace/`, then run from project root: `timeout 120 lo
 ```lua
 -- .ex6/workspace/my_test.lua (runs as a coroutine on the CLIENT main thread)
 sandbox.setup(".ex6/workspace/my_test.log") -- fresh save, new run, plot synced + visible, start-of-run pipeline done. ~7-8s.
--- opts (all optional): sandbox.setup(logPath, {starterItem = "lootplot.s0:one_ball", difficulty = ..., background = ...})
+-- opts (all optional): sandbox.setup(logPath, {starterItem = "lootplot.s0:one_ball", difficulty = ..., background = ..., modlist = {"lootplot.s0.bundle"}})
 local plot = lp.singleplayer.getRun():getPlot()
 plot:foreachItem(function(ent, ppos)
     sandbox.log(ent:type(), ent.x, ent.y) -- like print, but also writes to the log. Tables are pretty-printed.

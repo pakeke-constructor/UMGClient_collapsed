@@ -31,38 +31,34 @@ local LObj = tools.SafeClass()
 local new_lobj_tc = tc.assert("table", "table")
 
 ---@param modLoader ModLoader
----@param options {modname:string,path:string,is_local_path:boolean}
+---@param options {modname:string,path:string}
 function LObj:init(modLoader, options)
     --[[
         options: {
             modname = "x",
             path = "path/to/mod",
-            is_local_path = true or false
-            -- whether the path should be used with love.filesystem or not
         }
     ]]
     new_lobj_tc(modLoader, options)
     assert(options.modname)
     assert(options.path)
-    assert(options.is_local_path ~= nil)
 
     -- `modLoader` is shared between multiple LObjs
     self.modLoader = modLoader
     self.path = options.path
     self.modname = options.modname
-    self.is_local_path = options.is_local_path
 
     -- `env` is the global environment (_G) of this mod.
     ---@type _G
     self.env = setmetatable({}, modLoader.env_mt)
 
     -- used for interacting with files within the mod
-    self.fsysObj = files.FSysObj(options.path, options.is_local_path)
+    self.fsysObj = files.FSysObj(options.path)
 end
 
 if false then
     ---@param modLoader ModLoader
-    ---@param options {modname:string,path:string,is_local_path:boolean}
+    ---@param options {modname:string,path:string}
     ---@return LObj
     function LObj(modLoader, options) end ---@diagnostic disable-line: cast-local-type, missing-return
 end

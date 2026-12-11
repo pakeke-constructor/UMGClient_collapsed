@@ -8,7 +8,7 @@ local Save = tools.Class()
 ---@param path string
 function Save:init(name, path)
     self.name = name
-    self.fsysObjRoot = FSysObj(path, true, true)
+    self.fsysObjRoot = FSysObj(path, true)
     ---@type table<string, FSysObj>
     self.fsysobjOfMods = {}
 

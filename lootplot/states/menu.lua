@@ -19,6 +19,7 @@ local sfx = require("lootplot.sfx")
 local globalScale = require("lootplot.globalScale")
 
 local analyticsService = require("src.common.analytics.analytics_service")
+local workshop = require("src.common.mods.workshop")
 
 local lg = love.graphics
 
@@ -274,6 +275,7 @@ function MenuState:onEnter()
         self.physicsWorld = PhysicsBackground(self.physicsTransform)
     end
     self.doNotFree = false
+    workshop.scan() -- pick up mid-session subscriptions
 
     if not userService.isAnalyticsConsentAsked() then
         self:_showConsent()

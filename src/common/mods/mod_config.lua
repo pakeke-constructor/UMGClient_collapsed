@@ -80,19 +80,9 @@ end
 
 
 
-function mod_config.get_mod_config_from_path(pth, is_local)
+function mod_config.get_mod_config_from_path(pth)
     local json_pth = pth .. SEP .. constants.MOD_CONFIG_FILE
-    local contents = nil
-
-    if is_local then
-        contents = love.filesystem.read(json_pth)
-    else
-        local f = io.open(json_pth, "rb")
-        if f then
-            contents = f:read("*a")
-            f:close()
-        end
-    end
+    local contents = love.filesystem.read(json_pth)
 
     local succ, config = pcall(json.json5_decode, contents)
     if succ then
@@ -113,11 +103,11 @@ end
 
 
 function mod_config.get_mod_config(mod_iden)
-    local pth, is_local = mod_identifiers.get_path(mod_iden)
+    local pth, err = mod_identifiers.get_path(mod_iden)
     if not pth then
-        return nil, is_local 
+        return nil, err
     end
-    return mod_config.get_mod_config_from_path(pth, is_local)
+    return mod_config.get_mod_config_from_path(pth)
 end
 
 
