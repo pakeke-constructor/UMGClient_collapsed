@@ -3,14 +3,25 @@ local setmetatable = setmetatable
 local pairs = pairs
 local type = type
 
-local function visit(k, n, m, s)
-    if m[k] == 0 then return 1 end
+local function visit(k, n, m, s, path)
+    if m[k] == 0 then
+        -- circular: return the cycle, eg {a, b, a}
+        local cycle = {k}
+        for i=#path, 1, -1 do
+            table.insert(cycle, 1, path[i])
+            if path[i] == k then break end
+        end
+        return cycle
+    end
     if m[k] == 1 then return end
     m[k] = 0
+    path[#path+1] = k
     local f = n[k]
     for i=1, #f do
-        if visit(f[i], n, m, s) then return 1 end
+        local cycle = visit(f[i], n, m, s, path)
+        if cycle then return cycle end
     end
+    path[#path] = nil
     m[k] = 1
     s[#s+1] = k
 end
@@ -52,8 +63,9 @@ function tsort:sort()
     local m  = {}
     for k in pairs(n) do
         if m[k] == nil then
-            if visit(k, n, m, s) then
-                return nil, "There is a circular dependency in the graph. It is not possible to derive a topological sort."
+            local cycle = visit(k, n, m, s, {})
+            if cycle then
+                return nil, "There is a circular dependency in the graph. It is not possible to derive a topological sort.", cycle
             end
         end
     end
