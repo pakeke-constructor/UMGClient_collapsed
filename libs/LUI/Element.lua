@@ -158,10 +158,9 @@ end
 
 
 function Element:startStencil(x,y,w,h)
-    love.graphics.setStencilState("replace", "greater", 1)
-    love.graphics.setStencilMode("draw", 2)
+    love.graphics.setStencilMode("draw", 1)
     love.graphics.rectangle("fill",x,y,w,h)
-    love.graphics.setStencilMode("test")
+    love.graphics.setStencilMode("test", 1)
 end
 
 

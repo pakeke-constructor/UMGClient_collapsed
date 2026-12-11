@@ -60,9 +60,6 @@ local DEFAULT_COLOR = {1,1,1}
 function Text:onRender(x,y,w,h)
     local tw, th = getTextSize(self.font, self.text, self.wrap)
 
-    local limit = math.max(tw, w)
-    ---@cast limit number
-
     -- scale text to fit box
     local autoScale = math.min(w/tw, h/th)
     local scale
@@ -77,6 +74,7 @@ function Text:onRender(x,y,w,h)
     end
 
 
+    local limit = math.max(tw * scale, w)
     local drawX, drawY = x - (limit - w) / 2, y
     local color = self.color or DEFAULT_COLOR
     local realLimit = limit / scale

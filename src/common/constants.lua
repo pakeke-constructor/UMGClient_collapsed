@@ -135,31 +135,12 @@ return setmetatable({
     LOCAL_MOD_PATH = "mods/",
     -- mod path for mods built INTO UMGClient
     BUILTIN_MOD_PATH = "builtin_mods/",
+    -- VFS mountpoint for installed steam workshop items (see mods/workshop.lua)
+    WORKSHOP_MOD_PATH = "workshop/",
 
     MOD_CONFIG_FILE = "umg_mod.json",
 
     MOD_REQUIRE_CHUNK_PREFIX = "[mods] ", -- when error is thrown, prefix with this
-
-    MOD_DEFINITION_TYPESCRIPT = "/definitions/",
-    MOD_DEFINITION_SELENE = "/definitions/",
-
-    IMAGE_PREVIEW_FILES = {
-        -- stored at the base of UGCs, that will show up as preview in steam's workshop.
-        "preview.gif", "preview.png", "preview.jpg"
-    },
-    VIEWABLE_IMAGE_PREVIEW_FILES = {
-        -- stored at the base of UGCs, that will show up as preview within game client.
-        "preview.gif", "preview.png", "preview.jpg"
-    },
-
-    UGC_CONFIG_FILE = "/umg_ugc.json", -- stored in the root directory of world/mods
-    
-    UGC_DISPLAY_FILE = "/display.json", -- stored within the folder of mods and worlds
-
-    UGC_TYPES = {
-        mod = "mod",
-        world = "world"
-    },
 
     MOD_TYPES = {
         base = "base",
@@ -168,12 +149,6 @@ return setmetatable({
         unknown = "unknown"
     },
     DEFAULT_MOD_TYPE = "unknown",
-
-    MOD_STORAGE_TYPES = {
-        ["downloaded"] = "downloaded", -- ie. from steam
-        ["local"] = "local", -- ie. in %appdata%/mods
-        ["builtin"] = "builtin" -- shipped with UMGClient
-    },
 
     INTERNAL_PATH = "internal_DONT_TOUCH/", -- the directory path for interally used files
     TEMP_PATH = "temporary/", -- temporary files

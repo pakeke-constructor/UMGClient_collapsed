@@ -1,10 +1,8 @@
 
 
 local allowed_functions = {
-    "getClipboardText",
     "setClipboardText",
     "vibrate",
-    "openURL",
     "getPowerInfo",
     "getOS"
 }
@@ -18,5 +16,4 @@ return function()
 
     return system
 end
-
 

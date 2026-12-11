@@ -63,12 +63,6 @@ function ModLoader:init(args)
         self.name_to_quad = {}
     end
 
-    self.loadedMods = {--[[
-        [modname] -> boolean
-        checks whether a modname has been loaded or not.
-        Ensures that we don't load duplicate modnames
-    ]]}
-
     self.knownEvents = {--[[
         A hasher of all known events (umg.call, umg.on)
         [eventName] --> true
@@ -103,6 +97,7 @@ function ModLoader:init(args)
     self.globals = {} -- where umg.expose() variables are stored
     self.env_mt = {__index = self.globals} -- metatables for mod envs
     self.modEnvs = {} -- [modname] -> the mod's env (used by the agent sandbox)
+    self.userMods = {} -- modnames of the loaded user (non-builtin) mods
 end
 
 if false then
@@ -131,28 +126,45 @@ end
 
 
 
-local function loadMod(self, mod_iden)
-    local modInfo = mods.get_basic_mod_info(mod_iden)
-    
-    local pth, is_local = modInfo.path, modInfo.is_local
+local function loadMod(self, mod_iden, modInfo, modnameOwners)
+    local pth = modInfo.path
     local modname = modInfo.modname
     self.currentlyLoadingModname = modname or false -- `or false` because of SafeClass
 
     log.info("Loading mod: ", modname)
 
     if (not pth) or (not modname) then
-        log.warn("Couldn't load mod: ", mod_iden, is_local)
+        log.warn("Couldn't load mod: ", mod_iden)
+        return
+    end
+    if modnameOwners[modname] ~= mod_iden then
+        log.error("Duplicate modname, skipping mod: ", mod_iden, modname)
         return
     end
 
     -- Create singular mod loader object:
     local lobj = LObj(self, {
         modname = modname,
-        path = pth,
-        is_local_path = is_local
+        path = pth
     })
 
-    lobj:loadMod()
+    if mods.is_user_mod(mod_iden) then
+        -- User mods break (bad lua, outdated, missing deps): tag the error, so the crash screen can disable the mod.
+        -- (Builtin mod errors are left alone)
+        local ok, err = xpcall(function()
+            local _, configErr = mods.get_mod_config(mod_iden) -- (eg missing dependencies)
+            if configErr then
+                error(configErr, 0)
+            end
+            lobj:loadMod()
+        end, debug.traceback)
+        if not ok then
+            error(mods.format_load_error(mod_iden, modname, err), 0)
+        end
+        table.insert(self.userMods, modname)
+    else
+        lobj:loadMod()
+    end
     self.modEnvs[modname] = lobj.env
 end
 
@@ -206,8 +218,21 @@ function ModLoader:loadMods(modlist_)
     local modlist = modStruct:get_topo_sorted_dependencies()
     -- modlist is now topologically sorted
 
-    for i=1, #modlist do
-        loadMod(self, modlist[i])
+    -- If mods share a modname, the lowest mod_iden wins.
+    -- (Not load order: topo-order can differ between client and server.)
+    local modInfos = {}
+    local modnameOwners = {--[[ [modname] -> mod_iden ]]}
+    for _, mod_iden in ipairs(modlist) do
+        local info = mods.get_basic_mod_info(mod_iden)
+        local name = info.modname
+        if name and ((not modnameOwners[name]) or mod_iden < modnameOwners[name]) then
+            modnameOwners[name] = mod_iden
+        end
+        modInfos[mod_iden] = info
+    end
+
+    for _, mod_iden in ipairs(modlist) do
+        loadMod(self, mod_iden, modInfos[mod_iden], modnameOwners)
     end
     self.currentlyLoadingModname = false
 

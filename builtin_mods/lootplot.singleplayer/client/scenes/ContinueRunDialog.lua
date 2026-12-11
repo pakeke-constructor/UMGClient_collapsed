@@ -14,6 +14,7 @@ local RUN_INFO_STRING = localization.newInterpolator("Level: %{level}\nRound: %{
 local CONTINUE_RUN_Q = loc("Continue Run?")
 local START_NEW_RUN = loc("Start New Run")
 local CONTINUE_RUN = loc("Continue Run")
+local MISSING_MODS_STRING = localization.newInterpolator("Can't continue:\nthis run used mods\nthat aren't enabled:\n%{mods}\n\nRe-enable them to\ncontinue this run.")
 
 
 ---@class lootplot.singleplayer.ContinueRunDialog: Element
@@ -63,11 +64,12 @@ function ContinueRunDialog:init(args)
         color = objects.Color(1,1,1,1):setHSL(340, 0.7, 0.5),
         font = fonts.getLargeFont(),
     })
+    local missingMods = runInfo.missingMods
     e.continueRunButton = StretchableButton({
-        onClick = args.continueRun,
+        onClick = missingMods and function() end or args.continueRun,
         text = CONTINUE_RUN,
         scale = 2,
-        color = objects.Color(1,1,1,1):setHSL(184, 0.7, 0.5),
+        color = missingMods and objects.Color(0.4,0.4,0.4,1) or objects.Color(1,1,1,1):setHSL(184, 0.7, 0.5),
         font = fonts.getLargeFont(),
     })
     e.exitButton = StretchableButton({
@@ -91,7 +93,7 @@ function ContinueRunDialog:init(args)
         end,
     })
     e.continueRunInfo = ui.elements.Text({
-        text = RUN_INFO_STRING(friendlyRunInfo),
+        text = missingMods and MISSING_MODS_STRING({mods = table.concat(missingMods, "\n")}) or RUN_INFO_STRING(friendlyRunInfo),
         align = "left",
         color = objects.Color.WHITE,
         outline = 1,

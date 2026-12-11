@@ -10,6 +10,7 @@ local HosterSetup = require("src.client.state.setup.HosterSetup")
 local AnalyticsPopupState = require("lootplot.states.AnalyticsPopupState")
 local SettingState = require("lootplot.states.SettingState")
 local CreditsState = require("lootplot.states.CreditsState")
+local ModsState = require("lootplot.states.ModsState")
 
 local LoadingVisual = require("lootplot.states.LoadingVisual")
 local TransitionState = require("lootplot.states.TransitionState")
@@ -19,6 +20,8 @@ local sfx = require("lootplot.sfx")
 local globalScale = require("lootplot.globalScale")
 
 local analyticsService = require("src.common.analytics.analytics_service")
+local workshop = require("src.common.mods.workshop")
+local mods = require("src.common.mods.mods")
 
 local lg = love.graphics
 
@@ -36,28 +39,18 @@ local MenuState = StateClass()
 local PERSISTENT_SAVE_NAME = "save1"
 
 
-local function getModsInSaveDirectory()
-    assert(love.filesystem.getIdentity() == "lootplot")
-    local result = {}
-
-    for _, mod in ipairs(love.filesystem.getDirectoryItems("mods")) do
-        if mod:sub(1, 1) ~= "_" and mod:sub(1, 1) ~= "." then
-            if love.filesystem.getInfo("mods/"..mod, "directory") then
-                result[#result+1] = "/"..mod
-            end
-        end
-    end
-
-    return result
-end
-
-
 ---@param self MenuState
 local function startHost(self)
     --[[
         starts hosting a server with test mod loaded
     ]]
-    local modlist = getModsInSaveDirectory()
+    assert(love.filesystem.getIdentity() == "lootplot")
+    local modlist = {}
+    for _, mod in ipairs(mods.get_user_mods()) do
+        if mod.state == "ready" and mods.isEnabled(mod.iden) then
+            modlist[#modlist+1] = mod.iden
+        end
+    end
     modlist[#modlist+1] = "lootplot.s0.bundle"
 
     local launchOptions = LaunchOptions({
@@ -126,13 +119,28 @@ function MenuState:init()
             self:_openCredits()
         end
     })
-    self.wishlistButton = StretchableButton({
-        color = COMMON_COLOR.GREEN,
-        text = localization.localize"Wishlist!",
+    self.modsButton = StretchableButton({
+        color = COMMON_COLOR.BLUE,
+        text = localization.localize"Mods",
         scale = 2,
         onClick = function()
             sfx.click()
-            love.system.openURL(LOOTPLOT_WISHLIST_LINK)
+            self.doNotFree = true
+            self:push(ModsState())
+        end
+    })
+    -- Demo players can't use workshop mods; point them to the store page instead.
+    self.linkButton = StretchableButton({
+        color = COMMON_COLOR.GREEN,
+        text = constants.DEMO_MODE and localization.localize"Wishlist!" or localization.localize"Workshop",
+        scale = 2,
+        onClick = function()
+            sfx.click()
+            if constants.DEMO_MODE then
+                love.system.openURL(LOOTPLOT_WISHLIST_LINK)
+            else
+                workshop.openPage()
+            end
         end
     })
     self.settingButton = Button({
@@ -151,7 +159,8 @@ function MenuState:init()
     self.playButton:makeRoot()
     self.discordButton:makeRoot()
     self.creditsButton:makeRoot()
-    self.wishlistButton:makeRoot()
+    self.modsButton:makeRoot()
+    self.linkButton:makeRoot()
     self.settingButton:makeRoot()
     self.quitButton:makeRoot()
 end
@@ -160,7 +169,8 @@ function MenuState:_performLUIButtonsPress(...)
     return
         self.playButton:mousepressed(...) or
         self.discordButton:mousepressed(...) or
-        self.wishlistButton:mousepressed(...) or
+        self.modsButton:mousepressed(...) or
+        self.linkButton:mousepressed(...) or
         self.settingButton:mousepressed(...) or
         self.creditsButton:mousepressed(...) or
         self.quitButton:mousepressed(...)
@@ -169,7 +179,8 @@ end
 function MenuState:_performLUIButtonsRelease(...)
     self.playButton:mousereleased(...)
     self.discordButton:mousereleased(...)
-    self.wishlistButton:mousereleased(...)
+    self.modsButton:mousereleased(...)
+    self.linkButton:mousereleased(...)
     self.settingButton:mousereleased(...)
     self.creditsButton:mousereleased(...)
     self.quitButton:mousereleased(...)
@@ -179,7 +190,8 @@ end
 function MenuState:_performLUIMouseMoved(...)
     self.playButton:mousemoved(...)
     self.discordButton:mousemoved(...)
-    self.wishlistButton:mousemoved(...)
+    self.modsButton:mousemoved(...)
+    self.linkButton:mousemoved(...)
     self.settingButton:mousemoved(...)
     self.creditsButton:mousemoved(...)
     self.quitButton:mousemoved(...)
@@ -211,14 +223,19 @@ function MenuState:_performLUIRender(x, y, w, h)
         :moveRatio(1, -1)
         :moveUnit(10, -10)
     -- Where 70, 18 comes from?
-    local wishlistButton = Region(0, 0, 70 * s, 18 * s)
+    local modsButton = Region(0, 0, 70 * s, 18 * s)
         :attachToLeftOf(region)
         :attachToTopOf(creditsButton)
         :moveRatio(1, 0)
         :moveUnit(10, -10)
+    local linkButton = Region(0, 0, 70 * s, 18 * s)
+        :attachToLeftOf(region)
+        :attachToTopOf(modsButton)
+        :moveRatio(1, 0)
+        :moveUnit(10, -10)
     -- Where 26 comes from? Icon dimension
     local discordButton = Region(0, 0, 26 * s, 26 * s)
-        :attachToTopOf(wishlistButton)
+        :attachToTopOf(linkButton)
         :attachToLeftOf(region)
         :moveRatio(1, 0)
         :moveUnit(10, -10)
@@ -231,7 +248,8 @@ function MenuState:_performLUIRender(x, y, w, h)
 
     self.playButton:render(playButton:get())
     self.creditsButton:render(creditsButton:get())
-    self.wishlistButton:render(wishlistButton:get())
+    self.modsButton:render(modsButton:get())
+    self.linkButton:render(linkButton:get())
     self.discordButton:render(discordButton:get())
     self.settingButton:render(settingButton:get())
     self.quitButton:render(quitButton:get())
@@ -274,6 +292,7 @@ function MenuState:onEnter()
         self.physicsWorld = PhysicsBackground(self.physicsTransform)
     end
     self.doNotFree = false
+    workshop.scan() -- pick up mid-session subscriptions
 
     if not userService.isAnalyticsConsentAsked() then
         self:_showConsent()

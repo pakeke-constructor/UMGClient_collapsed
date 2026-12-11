@@ -11,10 +11,6 @@ Comes with a few helpful methods.
 ]]
 
 
-local mods = require("src.common.mods.mods")
-
-
-
 local LaunchOptions = tools.Class()
 
 
@@ -42,8 +38,6 @@ function LaunchOptions:init(args)
     if self.onlineMode == ONLINE_MODES.raw then
         assert(rawget(self,"port"), "Wasn't given port")
     end
-
-    self.modstruct = mods.ModStruct(self.modlist)
 end
 
 
@@ -52,13 +46,8 @@ end
 function LaunchOptions:serialize()
     local meta = getmetatable(self)
     setmetatable(self, nil) -- dont serialize metatable
-    local mod_struct = nil -- dont serialize mod_struct
-    self.modstruct = nil
-
     local data = json.encode(self)
-
     setmetatable(self, meta)
-    self.modstruct = mod_struct
     return data
 end
 

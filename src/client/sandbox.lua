@@ -226,14 +226,14 @@ end
 --- Blocks until the run exists on the client, is visible on screen, and its start-of-run pipeline is done (so clicks work).
 --- All output from sandbox.log, `log.*` (client AND server) and errors goes to `logPath`.
 ---@param logPath string e.g. ".ex6/workspace/my_test.log"
----@param opts {starterItem:string?, difficulty:string?, background:string?}?
+---@param opts {starterItem:string?, difficulty:string?, background:string?, modlist:string[]?}?
 function sandbox.setup(logPath, opts)
     assertInScript("setup")
     opts = opts or {}
     openLog(logPath)
     local LaunchOptions = require("src.common.misc.LaunchOptions")
     clientState:startHost(LaunchOptions({
-        modlist = MODLIST,
+        modlist = opts.modlist or MODLIST,
         onlineMode = "offline",
         sandbox = true, -- (enables src/server/sandbox_server.lua)
     }))

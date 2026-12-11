@@ -7,11 +7,17 @@ opj = os.path.join
 
 BUILD_FOLDER = "build"
 
-IGNORE_FOLDERS = ["x_notes", ".git", ".github", BUILD_FOLDER]
+IGNORE_FOLDERS = ["x_notes", ".git", ".github", ".ex6", "__pycache__", ".gitignore", ".gitmodules"]
 
 SEP = os.path.sep
 
 BUILD_OUTPUT_FOLDER = "build_output"
+
+# only ignored at the project root (eg. libs/tools must still ship)
+IGNORE_ROOT_FILES = [
+    BUILD_FOLDER, BUILD_OUTPUT_FOLDER, "tools", ".beads", "_ex6", "ARCHITECTURE",
+    ".darklua.json", "config.ld", "r.bat", "luasteam.dll", "steam_api64.dll", "steam_api64.lib",
+]
 
 FILES_BUILD_OUTPUT_FOLDER =  BUILD_OUTPUT_FOLDER + SEP + "files"
 
