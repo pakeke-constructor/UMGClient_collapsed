@@ -120,7 +120,7 @@ jobs:
       working-directory: umg_presetup
       run: |
         shopt -s globstar
-        rm -rf .git .darklua.json ARCHITECTURE build *.toml *.dll config.ld r.bat steam_api64.lib .git*
+        rm -rf .git .darklua.json ARCHITECTURE build tools .beads _ex6 *.toml *.dll config.ld r.bat steam_api64.lib .git*
         rm -rf builtin_mods/.git
         rm -rf **/*.md
     - name: Archive UMG to /share/umg.love

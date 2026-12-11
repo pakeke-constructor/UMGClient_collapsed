@@ -1,5 +1,5 @@
 # Build/packaging check
-status: open
+status: closed
 priority: 2
 deps: modding.1
 created: 2026-12-11 16:36

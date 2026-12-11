@@ -30,36 +30,18 @@ ROOT = "."
 from common import *
 
 
-def should_ignore(dir):
-    if BUILD_OUTPUT_FOLDER in dir:
-        return True
-        
-    for ignore in IGNORE_FOLDERS:
-        if ignore in dir:
-            return True
-    return False
-
-
-
-
-
 def ignore(dir, files):
     '''
     returns a list of files that should be ignored.
     '''
-    to_ignore = [] # a list of files to be ignored
+    is_root = os.path.normpath(dir) == os.path.normpath(ROOT)
+    return [
+        f for f in files
+        if f in IGNORE_FOLDERS
+        or (is_root and f in IGNORE_ROOT_FILES)
+        or is_bad_extension(f)
+    ]
 
-    if should_ignore(dir):
-        return files # ignore all files
-
-    for file in files:
-        if is_bad_extension(file):
-            to_ignore.append(file)
-    return to_ignore
-
-
-
-opjoin = os.path.join
 
 
 def run():
@@ -78,5 +60,4 @@ def run():
 
     # delete source files, since we have already zipped them
     shutil.rmtree(dest)
-
 
