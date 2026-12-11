@@ -10,6 +10,7 @@ local HosterSetup = require("src.client.state.setup.HosterSetup")
 local AnalyticsPopupState = require("lootplot.states.AnalyticsPopupState")
 local SettingState = require("lootplot.states.SettingState")
 local CreditsState = require("lootplot.states.CreditsState")
+local ModsState = require("lootplot.states.ModsState")
 
 local LoadingVisual = require("lootplot.states.LoadingVisual")
 local TransitionState = require("lootplot.states.TransitionState")
@@ -118,6 +119,16 @@ function MenuState:init()
             self:_openCredits()
         end
     })
+    self.modsButton = StretchableButton({
+        color = COMMON_COLOR.BLUE,
+        text = localization.localize"Mods",
+        scale = 2,
+        onClick = function()
+            sfx.click()
+            self.doNotFree = true
+            self:push(ModsState())
+        end
+    })
     self.wishlistButton = StretchableButton({
         color = COMMON_COLOR.GREEN,
         text = localization.localize"Wishlist!",
@@ -143,6 +154,7 @@ function MenuState:init()
     self.playButton:makeRoot()
     self.discordButton:makeRoot()
     self.creditsButton:makeRoot()
+    self.modsButton:makeRoot()
     self.wishlistButton:makeRoot()
     self.settingButton:makeRoot()
     self.quitButton:makeRoot()
@@ -152,6 +164,7 @@ function MenuState:_performLUIButtonsPress(...)
     return
         self.playButton:mousepressed(...) or
         self.discordButton:mousepressed(...) or
+        self.modsButton:mousepressed(...) or
         self.wishlistButton:mousepressed(...) or
         self.settingButton:mousepressed(...) or
         self.creditsButton:mousepressed(...) or
@@ -161,6 +174,7 @@ end
 function MenuState:_performLUIButtonsRelease(...)
     self.playButton:mousereleased(...)
     self.discordButton:mousereleased(...)
+    self.modsButton:mousereleased(...)
     self.wishlistButton:mousereleased(...)
     self.settingButton:mousereleased(...)
     self.creditsButton:mousereleased(...)
@@ -171,6 +185,7 @@ end
 function MenuState:_performLUIMouseMoved(...)
     self.playButton:mousemoved(...)
     self.discordButton:mousemoved(...)
+    self.modsButton:mousemoved(...)
     self.wishlistButton:mousemoved(...)
     self.settingButton:mousemoved(...)
     self.creditsButton:mousemoved(...)
@@ -203,9 +218,14 @@ function MenuState:_performLUIRender(x, y, w, h)
         :moveRatio(1, -1)
         :moveUnit(10, -10)
     -- Where 70, 18 comes from?
-    local wishlistButton = Region(0, 0, 70 * s, 18 * s)
+    local modsButton = Region(0, 0, 70 * s, 18 * s)
         :attachToLeftOf(region)
         :attachToTopOf(creditsButton)
+        :moveRatio(1, 0)
+        :moveUnit(10, -10)
+    local wishlistButton = Region(0, 0, 70 * s, 18 * s)
+        :attachToLeftOf(region)
+        :attachToTopOf(modsButton)
         :moveRatio(1, 0)
         :moveUnit(10, -10)
     -- Where 26 comes from? Icon dimension
@@ -223,6 +243,7 @@ function MenuState:_performLUIRender(x, y, w, h)
 
     self.playButton:render(playButton:get())
     self.creditsButton:render(creditsButton:get())
+    self.modsButton:render(modsButton:get())
     self.wishlistButton:render(wishlistButton:get())
     self.discordButton:render(discordButton:get())
     self.settingButton:render(settingButton:get())
