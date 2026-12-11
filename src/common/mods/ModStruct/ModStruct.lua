@@ -77,11 +77,11 @@ function mod_struct:get_topo_sorted_dependencies()
         add_dependencies_to_graph(mod_iden, seen_deps, graph)
     end
 
-    local tabl = graph:sort()
+    local tabl, _, cycle = graph:sort()
     if not tabl then
-        -- TODO: What the fuck do we do here? we should prolly return nil + error, no??
-        log.error("Circular dependency in the mod list!")
-        return {}
+        -- (cycle is in dependency -> dependent order; reverse it to read as "x uses y")
+        table.reverse(cycle)
+        error("Circular mod dependency: " .. table.concat(cycle, " uses "), 0)
     end
     table.reverse(tabl)
     return tabl

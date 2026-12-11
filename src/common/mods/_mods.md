@@ -70,6 +70,8 @@ Otherwise, if two mods in a modlist share a modname, the ModLoader only loads th
 `mods.isEnabled(iden)` / `mods.setEnabled(iden, bool)` persist the user's choice to `mod_settings.json` in the save dir (`{"disabled": {[iden]: true}}`).
 Only disabled mods are stored, so new mods are enabled by default. Disabled mods aren't put in the modlist when hosting.
 
+Loading a modlist with a dependency cycle errors with `Circular mod dependency: a uses b uses a`.
+
 
 
 
