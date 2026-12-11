@@ -65,6 +65,15 @@ end
 
 
 
+function mod_identifiers.is_user_mod(mod_iden)
+    -- true for local and workshop mods, false for builtin (or invalid) ones
+    local iden = mod_identifiers.parse_mod_identifier(mod_iden)
+    return iden ~= nil and iden:sub(1, 1) ~= BUILTIN_PREFIX
+end
+
+
+
+
 function mod_identifiers.get_path(mod_iden)
     --[[
         returns the (love.filesystem) path of the mod.

@@ -161,6 +161,23 @@ function mods.get_user_mods()
 end
 
 
+mods.is_user_mod = mod_identifiers.is_user_mod
+
+
+--[[
+    User mod load errors are tagged with the mod_iden, so the crash screen
+    (which only gets a string from the server thread) can offer to disable the mod.
+]]
+function mods.format_load_error(mod_iden, modname, err)
+    return ("Mod %s failed to load [%s]:\n%s"):format(modname, mod_iden, tostring(err))
+end
+
+function mods.parse_load_error(msg)
+    -- returns the mod_iden of the user mod that failed to load, or nil
+    return msg:match("Mod %S+ failed to load %[([^%]]+)%]:")
+end
+
+
 mods.isEnabled = mod_settings.isEnabled
 mods.setEnabled = mod_settings.setEnabled
 
