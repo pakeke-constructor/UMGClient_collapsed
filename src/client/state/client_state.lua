@@ -9,14 +9,7 @@ local path = tools.path(...)
 local ClientState = StateClass()
 
 
-local Menu
-if constants.CUSTOM_BOOT_STATE then
-    -- use a custom boot state! (like POPGUN)
-    Menu = require(constants.CUSTOM_BOOT_STATE)
-else
-    -- Default UMG boot:
-    Menu = require("src.client.state.menu.menu")
-end
+local Menu = require(constants.CUSTOM_BOOT_STATE)
 
 local HosterSetup = require("src.client.state.setup.HosterSetup")
 

@@ -11,7 +11,7 @@ Comes with a few helpful methods.
 ]]
 
 
-local mods = require("src.common.mods.mods")
+local mod_identifiers = require("src.common.mods.mod_identifiers")
 
 
 
@@ -43,7 +43,9 @@ function LaunchOptions:init(args)
         assert(rawget(self,"port"), "Wasn't given port")
     end
 
-    self.modstruct = mods.ModStruct(self.modlist)
+    for i, mod_iden in ipairs(self.modlist) do
+        self.modlist[i] = assert(mod_identifiers.parse_mod_identifier(mod_iden), "invalid mod identifier: " .. tostring(mod_iden))
+    end
 end
 
 
@@ -52,13 +54,8 @@ end
 function LaunchOptions:serialize()
     local meta = getmetatable(self)
     setmetatable(self, nil) -- dont serialize metatable
-    local mod_struct = nil -- dont serialize mod_struct
-    self.modstruct = nil
-
     local data = json.encode(self)
-
     setmetatable(self, meta)
-    self.modstruct = mod_struct
     return data
 end
 

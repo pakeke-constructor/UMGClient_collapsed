@@ -1,5 +1,5 @@
 # Delete old mod-downloader/UGC/identifier code
-status: open
+status: closed
 priority: 1
 created: 2026-12-11 16:36
 

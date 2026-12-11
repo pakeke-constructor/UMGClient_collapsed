@@ -122,20 +122,4 @@ end
 
 
 
-
-
-function mod_config.set_mod_config(mod_iden, mod_options)
-    -- only works for local mods!
-    local json_path = constants.LOCAL_MOD_PATH .. mod_iden .. SEP .. constants.MOD_CONFIG_FILE
-    assert(love.filesystem.getInfo(json_path))
-    local tabl = mod_config.get_mod_config(mod_iden)
-    for k,v in pairs(mod_options) do
-        tabl[k] = v
-    end
-    local data = json.encode(tabl)
-    love.filesystem.write(json_path, data)
-end
-
-
-
 return mod_config
