@@ -1,0 +1,7 @@
+{
+    "name": "Example Mod",
+    "modname": "lootplot_example",
+    "description": "Adds a Golden Clover item. A sample mod to copy when making your own.",
+    "type": "addon",
+    "uses": ["lootplot.s0"]
+}
