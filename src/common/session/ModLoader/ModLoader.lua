@@ -147,7 +147,22 @@ local function loadMod(self, mod_iden, modInfo, modnameOwners)
         path = pth
     })
 
-    lobj:loadMod()
+    if mods.is_user_mod(mod_iden) then
+        -- User mods break (bad lua, outdated, missing deps): tag the error, so the crash screen can disable the mod.
+        -- (Builtin mod errors are left alone)
+        local ok, err = xpcall(function()
+            local _, configErr = mods.get_mod_config(mod_iden) -- (eg missing dependencies)
+            if configErr then
+                error(configErr, 0)
+            end
+            lobj:loadMod()
+        end, debug.traceback)
+        if not ok then
+            error(mods.format_load_error(mod_iden, modname, err), 0)
+        end
+    else
+        lobj:loadMod()
+    end
     self.modEnvs[modname] = lobj.env
 end
 

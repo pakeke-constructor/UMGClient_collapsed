@@ -150,6 +150,11 @@ function hoster.isHosting()
 end
 
 
+function hoster.getModlist()
+    return ctx and ctx.launchOptions.modlist
+end
+
+
 function hoster.isServerCrashed()
     return not not (ctx and ctx.serverCrash)
 end

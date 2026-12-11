@@ -11,6 +11,7 @@ local utf8 = require("utf8")
 local hoster = require("src.client.hoster")
 local analyticsService = require("src.common.analytics.analytics_service")
 local saveService = require("src.common.save.save_service")
+local mods = require("src.common.mods.mods")
 
 
 local function dbgcall(f, ...)
@@ -120,6 +121,24 @@ There has been a melt (aka crash)!
 If there aren't any mods loaded, please file a bug report in the discord!
 ]]
 
+local MOD_FAILED_TEXT = [[A MOD FAILED TO LOAD
+It might be broken, or outdated after a game update.
+]]
+local DISABLE_MOD_TEXT = "Disable mod & return to menu"
+
+
+local function getActiveUserMods()
+    -- returns "modname (iden), ..." for the user mods of the current session, or nil
+    local list = {}
+    for _, iden in ipairs(hoster.getModlist() or {}) do
+        if mods.is_user_mod(iden) then
+            list[#list+1] = (mods.get_basic_mod_info(iden).modname or "?") .. " (" .. iden .. ")"
+        end
+    end
+    return list[1] and table.concat(list, ", ")
+end
+
+
 local function drawWithOutline(text, font, o, x, y, ...)
     love.graphics.printf(text, font, x - o, y - o, ...)
     love.graphics.printf(text, font, x, y - o, ...)
@@ -136,7 +155,16 @@ function love.errorhandler(msg)
 
     local bt = debug.traceback(msg)
     log.error(bt)
-    if not hoster.isServerCrashed() then
+
+    -- (pcall: a bug here mustn't lose the real error)
+    local failedIden = mods.parse_load_error(msg)
+    local _, userMods = pcall(getActiveUserMods)
+    userMods = type(userMods) == "string" and userMods
+    if userMods then
+        log.error("Active user mods: ", userMods)
+    end
+
+    if not hoster.isServerCrashed() and not failedIden then
         analyticsService.add(true, "@crash", json.encode({message = bt}))
     end
     analyticsService.forceFlush()
@@ -192,6 +220,9 @@ function love.errorhandler(msg)
 
     local err = {}
 
+    if userMods then
+        table.insert(err, "Active user mods: " .. userMods .. "\n")
+    end
     table.insert(err, "Error\n")
     table.insert(err, sanitizedmsg)
 
@@ -212,6 +243,17 @@ function love.errorhandler(msg)
 
     p = p:gsub("\t", "")
     p = p:gsub("%[string \"(.-)\"%]", "%1")
+
+    local function getButtonRect()
+        local bw, bh = 360, 50
+        return (love.graphics.getWidth() - bw) / 2, love.graphics.getHeight() - bh - 30, bw, bh
+    end
+
+    local function disableModAndRestart()
+        dbgcall(mods.setEnabled, failedIden, false)
+        dbgcall(hoster.close)
+        love.event.quit("restart")
+    end
 
     local function draw()
         if not love.graphics.isActive() then return end
@@ -235,15 +277,24 @@ function love.errorhandler(msg)
         end
 
         local height = 15
+        local title = failedIden and MOD_FAILED_TEXT or MELT_ZONE_TEXT
         love.graphics.setColor(0.5, 0.15, 0.15)
-        drawWithOutline(MELT_ZONE_TEXT, titleFont, 2, 0, height, w, "center", 0)
+        drawWithOutline(title, titleFont, 2, 0, height, w, "center", 0)
         love.graphics.setColor(0.96, 0.63, 0.63)
-        love.graphics.printf(MELT_ZONE_TEXT, titleFont, 0, height, w, "center", 0)
+        love.graphics.printf(title, titleFont, 0, height, w, "center", 0)
 
         love.graphics.setColor(0,0,0)
         drawWithOutline(p, font, 1, BORDER, BORDER + 3*h2, w)
         love.graphics.setColor(1,1,1)
         love.graphics.printf(p, font, BORDER, BORDER + 3*h2, w)
+
+        if failedIden then
+            local bx, by, bw, bh = getButtonRect()
+            love.graphics.setColor(0.2, 0.4, 0.8)
+            love.graphics.rectangle("fill", bx, by, bw, bh, 6, 6)
+            love.graphics.setColor(1,1,1)
+            love.graphics.printf(DISABLE_MOD_TEXT, font, bx, by + (bh - font:getHeight()) / 2, bw, "center")
+        end
         love.graphics.present()
     end
 
@@ -273,6 +324,11 @@ function love.errorhandler(msg)
                     return 1
                 elseif a == "r" then
                     crash_restart()
+                end
+            elseif e == "mousepressed" and failedIden then
+                local bx, by, bw, bh = getButtonRect()
+                if a >= bx and a <= bx + bw and b >= by and b <= by + bh then
+                    disableModAndRestart()
                 end
             elseif e == "touchpressed" then
                 local name = love.window.getTitle()
