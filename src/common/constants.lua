@@ -8,7 +8,7 @@ local DEV_MODE = false
 -- * `.git` is present in (and only in) the game directory
 -- * is not fused.
 do
-    if love.filesystem.getInfo(".git", "directory") then
+    if love.filesystem.getInfo(".git") then -- a file in git worktrees
         local path = love.filesystem.getRealDirectory(".git")
         DEV_MODE = path == love.filesystem.getSource() and not love.filesystem.isFused()
     end

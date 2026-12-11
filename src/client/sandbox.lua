@@ -1,5 +1,6 @@
 local inspect = require("libs.nm_inspect.inspect")
 local crashReport = require("src.common.misc.crashReport")
+local constants = require("src.common.constants")
 
 --[[
 Sandbox API for agents: boot the game straight into a test-script, with no boilerplate.
@@ -171,6 +172,7 @@ function sandbox.init(args)
         end
     end
     if scriptPath then
+        love.errorhandler = errorhandler -- boot errors must exit too, not hang on the error-screen
         useThrowawaySaveDir()
     end
 end

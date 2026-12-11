@@ -153,7 +153,7 @@ if CLIENT_SIDE then
         log.registerLogger(logger)
     end
 
-    if fileLogLevel ~= "none" then
+    if fileLogLevel ~= "none" and not sandbox.isActive() then -- the sandbox has its own log
         assert(love.filesystem.createDirectory("logs"), "unable to create logs directory")
         local filename = os.date("logs/UMG_%Y_%m_%d_%H_%M_%S.txt")
         local file = assert(love.filesystem.openFile(filename, "a"))
