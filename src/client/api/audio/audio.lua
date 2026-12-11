@@ -23,7 +23,6 @@ local oks = {
     "getDopplerScale",
     "setDistanceModel",
     "getDistanceModel",
-    "getRecordingDevices",
     "setPosition",
     "getEffect",
     "getPosition",
