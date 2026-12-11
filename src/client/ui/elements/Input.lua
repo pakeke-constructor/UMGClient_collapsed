@@ -68,7 +68,9 @@ function Input:onTextInput(text)
         return
     end
     local txt = self.text:getText() .. text
-    self.text:setText(txt)
+    if #txt <= self.maxLength then
+        self.text:setText(txt)
+    end
 end
 
 

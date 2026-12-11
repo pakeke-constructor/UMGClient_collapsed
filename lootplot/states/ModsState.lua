@@ -9,6 +9,7 @@ local StretchableButton = require("lootplot.elements.StretchableButton")
 local sfx = require("lootplot.sfx")
 local globalScale = require("lootplot.globalScale")
 
+local UploadModState = require("lootplot.states.UploadModState")
 local workshop = require("src.common.mods.workshop")
 local mods = require("src.common.mods.mods")
 
@@ -21,7 +22,7 @@ local ROW_HEIGHT = 30 -- (multiplied by globalScale)
 
 local ModRow = LUI.Element()
 
-function ModRow:init(mod)
+function ModRow:init(mod, onUpload)
     local source = mod.source == "workshop" and localization.localize"Workshop" or localization.localize"Local"
     local status = source
     if mod.state == "downloading" then
@@ -54,17 +55,33 @@ function ModRow:init(mod)
         })
         self:addChild(self.toggle)
     end
+
+    if mod.state == "ready" and mod.source == "local" and luasteam.CONNECTED then
+        self.uploadButton = StretchableButton({
+            color = COMMON_COLOR.GREEN,
+            text = localization.localize"Upload",
+            scale = 1,
+            onClick = function()
+                sfx.click()
+                onUpload(mod)
+            end
+        })
+        self:addChild(self.uploadButton)
+    end
 end
 
 function ModRow:onRender(x, y, w, h)
     local region = Region(x, y, w, h):padRatio(0.1)
-    local preview, text, toggle = region:splitHorizontal(region.h, region.w - 2 * region.h, region.h)
+    local preview, text, upload, toggle = region:splitHorizontal(region.h, region.w - 5 * region.h, 3 * region.h, region.h)
     if self.preview then
         self.preview:render(preview:get())
     end
     local name, status = text:padRatio(0.05, 0, 0, 0):splitVertical(3, 2)
     self.name:render(name:get())
     self.status:render(status:get())
+    if self.uploadButton then
+        self.uploadButton:render(upload:padRatio(0, 0.1, 0, 0.1):get())
+    end
     if self.toggle then
         self.toggle:render(toggle:get())
     end
@@ -73,10 +90,10 @@ end
 
 local ModList = LUI.Element()
 
-function ModList:init(modList)
+function ModList:init(modList, onUpload)
     self.rows = {}
     for _, mod in ipairs(modList) do
-        local row = ModRow(mod)
+        local row = ModRow(mod, onUpload)
         table.insert(self.rows, row)
         self:addChild(row)
     end
@@ -97,7 +114,7 @@ end
 local ModsScene = LUI.Element()
 
 function ModsScene:init(args)
-    assert(args.onClose)
+    assert(args.onClose and args.onUpload)
     self.title = Text({text = localization.localize"Mods", outline = 1})
 
     self.closeButton = StretchableButton({
@@ -145,7 +162,7 @@ function ModsScene:init(args)
     workshop.scan()
     local modList = mods.get_user_mods()
     if #modList > 0 then
-        self.scrollBox = ui.elements.ScrollBox({content = ModList(modList)})
+        self.scrollBox = ui.elements.ScrollBox({content = ModList(modList, args.onUpload)})
         self:addChild(self.scrollBox)
     else
         self.emptyText = Text({text = localization.localize"No mods installed", outline = 1})
@@ -196,6 +213,9 @@ function ModsState:init()
     self.scene = ModsScene({
         onClose = function()
             return self:pop()
+        end,
+        onUpload = function(mod)
+            return self:push(UploadModState(mod))
         end
     })
     self.scene:makeRoot()

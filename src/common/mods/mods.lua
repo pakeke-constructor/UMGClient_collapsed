@@ -83,6 +83,7 @@ local function read_user_mod(entry, path)
     -- fills in metadata/state of a user-mod entry from its umg_mod.json
     local config, err = mod_config.get_mod_config_from_path(path)
     local modname, modname_err = get_modname(entry.iden, config)
+    entry.path = path
     entry.modname = modname
     entry.name = type(config.name) == "string" and config.name or modname or entry.iden:sub(2)
     entry.description = type(config.description) == "string" and config.description or ""
@@ -102,6 +103,7 @@ function mods.get_user_mods()
             source = "local" | "workshop",
             workshopId = "<id>" | nil,
             modname = string | nil,  -- (nil unless state == "ready")
+            path = string | nil,  -- (love.filesystem path, nil unless the folder is readable)
             name = string,
             description = string,
             previewImagePath = string | nil,  -- (love.filesystem path)

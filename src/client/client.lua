@@ -78,6 +78,7 @@ local clientState = ClientState()
 
 function love.update(dt)
     hoster.update()
+    luasteam.update() -- Steam callbacks (eg. workshop uploads)
     sandbox.update(dt)
     clientState:broadcast("update", dt)
 end

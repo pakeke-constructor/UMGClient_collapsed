@@ -17,3 +17,6 @@ Findings:
 - Local user mods already work: lootplot/states/menu.lua `getModsInSaveDirectory()` loads every folder in `%APPDATA%/lootplot/mods/` + "lootplot.s0.bundle".
 
 Rough order: 1 -> 2 -> 3 -> 4/5 -> 8 -> 6/7 -> 16. 9, 10, 11, 12, 13 can be done in parallel.
+
+## Notes
+- 2026-12-12: User changed scope: "add an `upload mod` panel in the UI". Mods menu rows (local, working mods, Steam connected) now have an Upload button -> lootplot/states/UploadModState.lua (change note, progress, item page link). Logic: src/common/mods/workshop_upload.lua (same rules as tools/workshop_uploader, which is kept). client.lua now calls luasteam.update() every frame (Steam callbacks never ran in-game before).
