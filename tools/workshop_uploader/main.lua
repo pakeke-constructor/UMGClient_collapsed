@@ -15,6 +15,7 @@ local MODNAME_PATTERN = "^[%w_%.]+$" -- (same as src/common/mods/mods.lua)
 local ITEM_URL = "https://steamcommunity.com/sharedfiles/filedetails/?id="
 local LEGAL_URL = "https://steamcommunity.com/sharedfiles/workshoplegalagreement"
 local RESULT_HINTS = {
+    [8] = "invalid param (usually: \"Enable ISteamUGC for file transfer\" is off in the app's Steamworks Workshop config, or its changes aren't published yet)",
     [9] = "file not found (check the mod folder and preview.png)",
     [15] = "access denied (does this Steam account own lootplot?)",
     [25] = "limit exceeded (preview.png must be under 1MB)",
