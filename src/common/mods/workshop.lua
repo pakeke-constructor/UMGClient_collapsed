@@ -72,4 +72,15 @@ function workshop.getItemStates()
 end
 
 
+local WORKSHOP_LINK = "https://steamcommunity.com/app/3057190/workshop/"
+
+function workshop.openPage()
+    if luasteam.CONNECTED then
+        luasteam.friends.activateGameOverlayToWebPage(WORKSHOP_LINK)
+    else
+        love.system.openURL(WORKSHOP_LINK)
+    end
+end
+
+
 return workshop
