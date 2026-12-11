@@ -1,5 +1,5 @@
 # End-to-end test with real Steam workshop item
-status: open
+status: parked
 priority: 2
 deps: modding.5 modding.8 modding.10 modding.11 modding.14
 created: 2026-12-11 16:36

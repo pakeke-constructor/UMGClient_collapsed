@@ -1,5 +1,5 @@
 # Steamworks partner config for Workshop (manual)
-status: open
+status: parked
 priority: 1
 created: 2026-12-11 16:36
 

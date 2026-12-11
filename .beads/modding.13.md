@@ -1,5 +1,5 @@
 # Achievements policy when user mods active
-status: open
+status: parked
 priority: 3
 created: 2026-12-11 16:36
 
