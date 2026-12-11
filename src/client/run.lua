@@ -158,8 +158,8 @@ function love.errorhandler(msg)
 
     -- (pcall: a bug here mustn't lose the real error)
     local failedIden = mods.parse_load_error(msg)
-    local _, userMods = pcall(getActiveUserMods)
-    userMods = type(userMods) == "string" and userMods
+    local ok, userMods = pcall(getActiveUserMods)
+    userMods = ok and userMods
     if userMods then
         log.error("Active user mods: ", userMods)
     end

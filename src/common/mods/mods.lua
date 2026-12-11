@@ -161,10 +161,7 @@ function mods.get_user_mods()
 end
 
 
-function mods.is_user_mod(mod_iden)
-    local iden = mod_identifiers.parse_mod_identifier(mod_iden)
-    return iden ~= nil and iden:sub(1, 1) ~= "@"
-end
+mods.is_user_mod = mod_identifiers.is_user_mod
 
 
 --[[
