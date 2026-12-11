@@ -20,6 +20,7 @@ local globalScale = require("lootplot.globalScale")
 
 local analyticsService = require("src.common.analytics.analytics_service")
 local workshop = require("src.common.mods.workshop")
+local mods = require("src.common.mods.mods")
 
 local lg = love.graphics
 
@@ -37,28 +38,18 @@ local MenuState = StateClass()
 local PERSISTENT_SAVE_NAME = "save1"
 
 
-local function getModsInSaveDirectory()
-    assert(love.filesystem.getIdentity() == "lootplot")
-    local result = {}
-
-    for _, mod in ipairs(love.filesystem.getDirectoryItems("mods")) do
-        if mod:sub(1, 1) ~= "_" and mod:sub(1, 1) ~= "." then
-            if love.filesystem.getInfo("mods/"..mod, "directory") then
-                result[#result+1] = "/"..mod
-            end
-        end
-    end
-
-    return result
-end
-
-
 ---@param self MenuState
 local function startHost(self)
     --[[
         starts hosting a server with test mod loaded
     ]]
-    local modlist = getModsInSaveDirectory()
+    assert(love.filesystem.getIdentity() == "lootplot")
+    local modlist = {}
+    for _, mod in ipairs(mods.get_user_mods()) do
+        if mod.state == "ready" then
+            modlist[#modlist+1] = mod.iden
+        end
+    end
     modlist[#modlist+1] = "lootplot.s0.bundle"
 
     local launchOptions = LaunchOptions({

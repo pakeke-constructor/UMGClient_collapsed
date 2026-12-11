@@ -60,6 +60,15 @@ Otherwise, if two mods in a modlist share a modname, the ModLoader only loads th
 
 
 
+# User mods:
+`mods.get_user_mods()` lists local + workshop mods (never builtins), with metadata for the mods menu:
+- `umg_mod.json` can set optional `"name"` and `"description"` (display only).
+- `preview.png` in the mod root is optional.
+- Missing/invalid `umg_mod.json`, unknown mods in `uses`/`needs`, or a modname taken by a builtin -> `state = "broken"` with an `error` string.
+- If a workshop item has the same modname as a local mod (a modder's dev copy + subscription), the local mod is used and the workshop item is hidden.
+
+
+
 
 # mod environments:
 

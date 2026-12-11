@@ -16,7 +16,7 @@ local WORKSHOP_MOD_PATH = constants.WORKSHOP_MOD_PATH
 
 
 local mountedPaths = {--[[ [id] -> full native path ]]}
-local itemStates = {--[[ [id] -> "ready" | "downloading" ]]}
+local itemStates = {--[[ [id] -> "ready" | "downloading" | "broken" ]]}
 
 
 local function unmount(id)
@@ -41,7 +41,7 @@ local function scanItem(uid)
     if not mountedPaths[id] then
         if not love.filesystem.mountFullPath(path, WORKSHOP_MOD_PATH .. id, "read") then
             log.error("Couldn't mount workshop item: ", id, path)
-            return id, nil
+            return id, "broken"
         end
         mountedPaths[id] = path
     end
@@ -67,7 +67,7 @@ end
 
 
 function workshop.getItemStates()
-    -- [id] -> "ready" | "downloading"   (read-only!)
+    -- [id] -> "ready" | "downloading" | "broken"   (read-only!)
     return itemStates
 end
 
