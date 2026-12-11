@@ -46,7 +46,7 @@ local function startHost(self)
     assert(love.filesystem.getIdentity() == "lootplot")
     local modlist = {}
     for _, mod in ipairs(mods.get_user_mods()) do
-        if mod.state == "ready" then
+        if mod.state == "ready" and mods.isEnabled(mod.iden) then
             modlist[#modlist+1] = mod.iden
         end
     end

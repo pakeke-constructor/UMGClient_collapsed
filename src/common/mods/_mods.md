@@ -67,6 +67,9 @@ Otherwise, if two mods in a modlist share a modname, the ModLoader only loads th
 - Missing/invalid `umg_mod.json`, unknown mods in `uses`/`needs`, or a modname taken by a builtin -> `state = "broken"` with an `error` string.
 - If a workshop item has the same modname as a local mod (a modder's dev copy + subscription), the local mod is used and the workshop item is hidden.
 
+`mods.isEnabled(iden)` / `mods.setEnabled(iden, bool)` persist the user's choice to `mod_settings.json` in the save dir (`{"disabled": {[iden]: true}}`).
+Only disabled mods are stored, so new mods are enabled by default. Disabled mods aren't put in the modlist when hosting.
+
 
 
 
