@@ -7,6 +7,7 @@ local ModStruct = require(rpath .. ".ModStruct.ModStruct")
 local mod_identifiers = require(rpath .. ".mod_identifiers")
 local mod_config = require(rpath .. ".mod_config")
 local workshop = require(rpath .. ".workshop")
+local mod_settings = require(rpath .. ".mod_settings")
 
 
 local mods = {}
@@ -159,6 +160,9 @@ function mods.get_user_mods()
     return result
 end
 
+
+mods.isEnabled = mod_settings.isEnabled
+mods.setEnabled = mod_settings.setEnabled
 
 mods.ModStruct = ModStruct
 
