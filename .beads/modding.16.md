@@ -3,16 +3,10 @@ status: open
 priority: 2
 created: 2026-12-11 16:36
 
-Final check against real Steam (the user's Steam account is open on this machine).
-Item 3854246555 is uploaded (private, owner = dev account); its umg_mod.json copy (with workshopId) is .ex6/workspace/e2e/example_mod. Account is subscribed.
-Scratch tool: `lovec .ex6/workspace/e2e/steamctl <sub|unsub|state|dl> 3854246555` from repo root (dl = ISteamUGC::DownloadItem via FFI, luasteam lacks it).
-1. Get Steam to install the item (getItemState().installed).
-2. Launch the game: the mod shows in the Mods menu as workshop, Play, the item exists in game.
-3. Disable it in the Mods menu, Play: not loaded. The save from step 2 is handled (modding.7).
-4. Upload an update, check the game picks up the new version.
-5. Unsubscribe, check that nothing crashes and the mod disappears.
-6. Launch with Steam closed: builtin + local mods still work.
-
-## Notes
-- 2026-12-11 21:00: Upload works only after restarting Steam (before: "no workshop depot found" in workshop_log, EResult 8).
-  Download is BLOCKED: Steam\logs\workshop_log.txt says "No workshop depot defined, skipping non-legacy item 3854246555" (both on auto-download and on DownloadItem). The Steam client's app info for 3057190 apparently has no workshop depot on the download side. Check Steamworks: the workshop depot must be in the app's published depot config (and maybe in the public branch / a published build). Then restart Steam and run `steamctl dl`.
+Final check against real Steam. Most of it passed on 2026-12-11 (upload, auto-download on subscribe, workshop mod in Mods list + in game, disable -> not loaded, update picked up, unsubscribe -> gone, no crash).
+Item 3854246555 (private, dev account subscribed). Its umg_mod.json copy (with workshopId) is .ex6/workspace/e2e/example_mod (currently basePointsGenerated = 15, the repo example has 10).
+Scratch tool: `lovec .ex6/workspace/e2e/steamctl <sub|unsub|state|dl> 3854246555` from repo root. Sandbox scripts: .ex6/workspace/e2e/ws_*.lua.
+Remaining (needs the real menu/save, the sandbox uses a throwaway save per run):
+1. Real game: start a run with the mod enabled, quit, disable it in the Mods menu, Continue: shows the "Can't continue: this run used mods..." dialog (modding.7). Re-enable: continue works.
+2. Launch with Steam closed: builtin + local mods still work.
+3. Decide: keep 3854246555 as the official sample (re-upload from tools/workshop_uploader/example_mod with the id) or delete it.
